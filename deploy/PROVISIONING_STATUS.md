@@ -21,7 +21,7 @@ Pinned Neon CLI 8.3.5 and Vercel CLI 63.1.2 were downloaded using `D:\ALTURA-DEP
 
 ## Required checkpoints
 
-1. Complete GitHub CLI authorization locally: `gh auth login --hostname github.com --git-protocol https --web`. Approve the account authorization yourself; never put passwords, codes, or tokens in chat. Then the agent can configure Git authentication, rerun the scanner, and push to the private repository.
+1. Complete GitHub CLI authorization locally. Since C is full, use PowerShell with `$env:GH_CONFIG_DIR = 'D:\ALTURA-DEPLOY-TOOLS\gh'`, then `gh auth login --hostname github.com --git-protocol https --web`. Approve the account authorization yourself; never put passwords, codes, or tokens in chat. The agent must use the same config directory on subsequent CLI calls. Then it can configure Git authentication, rerun the scanner, and push to the private repository.
 2. Resolve [Vercel eligibility](VERCEL_ELIGIBILITY.md). The support inquiry is prepared and has not been sent. Sending it requires the owner's instruction. Hobby billing eligibility and application-use eligibility are separate checks.
 3. Configure two unlinked Vercel projects and fresh production secrets after eligibility is resolved. Keep private repository data sharing disabled before uploading source. Connecting/importing GitHub can trigger a deployment: do not perform that step before publication approval.
 4. Present the actual resource/configuration checklist and request **explicit public publication approval**. This document does not constitute that approval.
