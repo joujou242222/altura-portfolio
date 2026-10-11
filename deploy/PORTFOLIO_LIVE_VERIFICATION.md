@@ -27,6 +27,10 @@ The live API integration suite passed **79 checks** against the public HTTPS ali
 
 Individual Egypt-based session samples: homepage about 760ms, collection 241ms, product pages 208–458ms; warm API interactions generally 140–810ms. These are observations, not a controlled Lighthouse benchmark or an SLA.
 
+After over five minutes without demo traffic and a fresh automatic backend deployment, homepage was 593ms and first catalog API call 1,600ms. Neon still reported ACTIVE, so a fully suspended-database cold start was **not conclusively reproduced**. Read-only checks confirmed both an earlier order and the latest test order survived redeployment, with inventory unchanged and no outbound email rows. Final documentation deployment at commit `6c59add` succeeded for both projects.
+
+Additional public information pages (about/contact/lookbook/press/FAQs/shipping/terms/journal), return entry and login returned 200; an unknown route returned 404. Settled mobile catalog and product images loaded successfully. Lazy editorial video reached readyState 4 with advancing playback; the final public browser tab had zero captured console errors.
+
 ## Resolved issues
 
 Initial hosted backend build exited 127 because production installation omitted build tools. Explicit `npm ci --include=dev` corrected both configurations; subsequent builds succeeded. Portfolio admin shortcut was corrected to validate the fixed active synthetic ADMIN identity without dependence on a seed password. Normal password authentication remains unchanged; backend TypeScript/build and 39 targeted regression/security tests passed. Metadata title encoding was corrected without design changes.
