@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nestjs",
+  "installCommand": "npm ci && npm run prisma:generate",
+  "buildCommand": "npm run build",
+  "regions": ["fra1"],
+  "crons": [{ "path": "/api/v1/portfolio/maintenance", "schedule": "0 3 * * *" }]
+}
