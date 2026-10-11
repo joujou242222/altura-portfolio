@@ -38,6 +38,13 @@ export class DemoLoginService {
   }
 
   async login(role: DemoRole, metadata: { ipAddress?: string; userAgent?: string }, visitorKey?: string) {
+    if (portfolioDemo(this.config) && role === 'ADMIN') {
+      // Public portfolio access is restricted by PortfolioGuard on every request.
+      // The seed password stays private and is not needed for this read-only shortcut.
+      const user = await this.prisma.user.findUnique({ where: { email: 'admin@altura.friend.local' } });
+      if (!user || user.role !== 'ADMIN' || user.status !== 'ACTIVE') throw new ServiceUnavailableException('Demo account is temporarily unavailable');
+      return { user: this.auth.toPublicUser(user), ...await this.auth.createSession(user, {}) };
+    }
     if (portfolioDemo(this.config) && role === 'CUSTOMER') {
       if (!visitorKey || !/^[a-f0-9]{64}$/.test(visitorKey)) throw new NotFoundException('Demo login is unavailable');
       const passwordHash = await this.passwords.hash(randomBytes(32).toString('hex'));

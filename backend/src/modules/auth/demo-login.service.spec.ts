@@ -52,4 +52,20 @@ describe('explicit demo login', () => {
     const { service, auth } = setup();auth.login.mockRejectedValue(new Error('private credential details'));
     await expect(service.login('CUSTOMER', {})).rejects.toMatchObject({ status: 503, message: 'Demo account is temporarily unavailable' });
   });
+  test('portfolio admin issues a read-only identity without the seed password', async () => {
+    const user = { id: 'synthetic-admin', role: 'ADMIN', status: 'ACTIVE' };
+    const auth = { login: jest.fn(), toPublicUser: jest.fn().mockReturnValue({ id: user.id, role: user.role }), createSession: jest.fn().mockResolvedValue({ accessToken: 'synthetic-token' }) };
+    const prisma = { user: { findUnique: jest.fn().mockResolvedValue(user) } };
+    const config = new ConfigService({ ...profile, ...hosted, PORTFOLIO_DEMO_ENABLED: true, ADMIN_SEED_PASSWORD: '' });
+    const service = new DemoLoginService(config, auth as never, prisma as never);
+    await expect(service.login('ADMIN', { ipAddress: 'synthetic' })).resolves.toMatchObject({ user: { role: 'ADMIN' } });
+    expect(prisma.user.findUnique).toHaveBeenCalledWith({ where: { email: 'admin@altura.friend.local' } });
+    expect(auth.createSession).toHaveBeenCalledWith(user, {});
+    expect(auth.login).not.toHaveBeenCalled();
+    for (const invalid of [null, { ...user, role: 'CUSTOMER' }, { ...user, status: 'SUSPENDED' }]) {
+      prisma.user.findUnique.mockResolvedValue(invalid as never);
+      await expect(service.login('ADMIN', {})).rejects.toMatchObject({ status: 503 });
+    }
+    expect(auth.createSession).toHaveBeenCalledTimes(1);
+  });
 });
