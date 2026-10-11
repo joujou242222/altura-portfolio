@@ -1,6 +1,6 @@
 # ALTURA recruiter demo deployment
 
-Local implementation and validation are approved. A private GitHub repository and a dedicated empty Neon Free database exist; Vercel configuration is being prepared without deployments. See [current provisioning status](PROVISIONING_STATUS.md). Public deployment requires the owner's explicit publication checkpoint. Never upgrade plans, buy credits, or attach paid add-ons.
+Publication was explicitly approved and completed on 11 October 2026. Both Vercel Hobby projects deploy automatically from the private GitHub repository; the dedicated Neon Free database contains synthetic demo data. See [current deployment status](PROVISIONING_STATUS.md) and [live verification](PORTFOLIO_LIVE_VERIFICATION.md). Never upgrade plans, buy credits, or attach paid add-ons.
 
 ## Architecture and behavior
 
@@ -11,7 +11,7 @@ Local implementation and validation are approved. A private GitHub repository an
 | Persistence | New Neon Free project, Frankfurt where available, dedicated `altura_demo` database |
 | Media | Existing images, videos, and fonts in `public`, served through the frontend CDN |
 | Git | Personal-account **private** GitHub repository, `main` production branch, connected to both projects |
-| Public address | Provider-assigned HTTPS `*.vercel.app`; reserved frontend alias `altura-portfolio-joujou.vercel.app`; deployment pending |
+| Public address | Provider-assigned HTTPS `*.vercel.app`; live frontend `https://altura-portfolio-joujou.vercel.app/` |
 
 The homepage is prerendered. Product, collection, search, and sitemap rendering uses the checked-in synthetic catalog, synchronized from the backend catalog during `prebuild`. It does not wait for the API or database. Live variant availability, carts, authentication, checkout, orders, inventory transitions, customer profiles, support conversations, returns, and admin views use the real NestJS/Prisma/PostgreSQL implementation. Catalog changes require a Git commit and frontend rebuild; read-only demo admin cannot alter the catalog.
 
@@ -31,7 +31,7 @@ Guest order/return lookup is disabled in portfolio mode; authenticated order con
 
 The compliant zero-cost fallback is **Netlify Free + Neon Free**. Netlify's [official Free-plan announcement](https://www.netlify.com/blog/introducing-netlify-free-plan/) expressly permits commercial projects. Current [credit-based Free terms](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) provide 300 credits/month with a hard limit and no automatic recharge. Use a personal-account private repository with one owner; organization/private collaboration needs a separate eligibility check. Next.js uses Netlify's supported runtime, and NestJS needs an Express/serverless handler and scheduled-function adapter. This fallback is identified, **not implemented or verified**; changing providers needs authorization and another build/runtime test. The smaller combined compute, bandwidth, and deploy credit budget can pause the site. New public Free projects also show a [Netlify badge](https://docs.netlify.com/manage/projects/powered-by-netlify-badge/).
 
-Vercel's current Hobby guideline includes 100 GB CDN transfer, 10 GB origin transfer, 1 million function invocations, four active CPU hours, 360 GB-hours provisioned memory, and 5,000 image transformations/month. Treat allowances as account/team limits rather than multiplying them by two projects. Backend [NestJS support](https://vercel.com/docs/frameworks/backend/nestjs) detects `src/main.ts` and packages the app as one function, normally limited to 250 MB. Hosted function packaging, region selection, and runtime behavior still require live verification.
+Vercel's current Hobby guideline includes 100 GB CDN transfer, 10 GB origin transfer, 1 million function invocations, four active CPU hours, 360 GB-hours provisioned memory, and 5,000 image transformations/month. Treat allowances as account/team limits rather than multiplying them by two projects. Backend [NestJS support](https://vercel.com/docs/frameworks/backend/nestjs) detects `src/main.ts` and packages the app as one function, normally limited to 250 MB. Hosted function packaging and runtime were verified through successful builds and the live integration suite.
 
 Neon's [official Free quota document](https://github.com/neondatabase/website/blob/main/content/faqs/free-plan-limits-and-quotas.md) currently lists 1 GB storage, 100 CU-hours, 5 GB public transfer per project, scale-to-zero after five minutes, and six-hour restore history. Quota exhaustion suspends compute or blocks storage growth, without automatic overage billing. Confirm the actual account dashboard before provisioning; limits may change. Idle database/function starts can delay the first interactive operation. Do not use keep-alive pings to evade sleep or exhaust the free quota. Passive health polling is disabled in portfolio mode; `/api/health` reports storefront liveness, **not database readiness**.
 
@@ -39,11 +39,11 @@ No free tier promises permanent availability or a production SLA. Preserve the r
 
 ## Preflight and one-time database provisioning
 
-1. Review the implementation and run `npm run qa:source` before any push. Git has only been initialized locally. No remote or initial commit is created by this runbook. All `.env` variants except examples, credentials documents, local PostgreSQL data, backups, runtime secrets, tools, source artwork, and build/test outputs are excluded. The scanner checks known local secret values and common credential signatures; it is not a guarantee against every newly introduced secret.
+1. Review the implementation and run `npm run qa:source` before any push. The private remote is already connected; keep it private. All `.env` variants except examples, credentials documents, local PostgreSQL data, backups, runtime secrets, tools, source artwork, and build/test outputs are excluded. The scanner checks known local secret values and common credential signatures; it is not a guarantee against every newly introduced secret.
 2. Authenticate GitHub, Vercel, and Neon interactively as the owner. GitHub CLI is authenticated and reviewed source is pushed to the private repository; no authenticated Vercel/Neon connector was found. Do not paste secrets into chat. Use provider dashboards or private, ignored local env files. Use personal Free/Hobby accounts without payment upgrades.
 3. Create a **new** Neon Free project and an empty `altura_demo` database. Do not import development data, credentials, backups, or existing customer records. Do not select an existing remote database. Record its host/region privately. Generate independent random secrets (at least 32 bytes) for JWT access, JWT refresh, the shared commerce proxy, cron, and the seed admin password.
 4. Use `deploy/portfolio.backend.env.example` as a **private** configuration template. Provide the direct Neon TLS connection string as `DATABASE_URL` **only for provisioning/migration**. Empty forbidden credential fields prevent Prisma from implicitly falling back to local development env values during local checks. Never use development `.env` as a deployment template.
-5. In `backend`, run `npm ci`, `npm run prisma:generate`, and `npm run build`. With private env loaded, set `DEMO_PROVISION_EMPTY=true` and execute `npm run demo:provision`. The wrapper checks the profile and requires zero application tables **before migrations**; it refuses populated databases. It applies all migrations and seeds only synthetic catalog/shipping data and the fixed demo admin identity. Do not force/reset a failed or partial provisioning run; inspect privately and use another explicitly authorized new empty database if necessary.
+5. In `backend`, run `npm ci --include=dev`, `npm run prisma:generate`, and `npm run build`. With private env loaded, set `DEMO_PROVISION_EMPTY=true` and execute `npm run demo:provision`. The wrapper checks the profile and requires zero application tables **before migrations**; it refuses populated databases. It applies all migrations and seeds only synthetic catalog/shipping data and the fixed demo admin identity. Do not force/reset a failed or partial provisioning run; inspect privately and use another explicitly authorized new empty database if necessary.
 6. Remove the provisioning-only flag afterward. Use Neon's **pooled** TLS connection string for backend runtime, preferably with `connection_limit=2&pool_timeout=20` appended to the existing query string. Keep secrets out of logs and source. The database URL must retain `/altura_demo`. Prisma generation occurs in the Vercel install command; migration and seeding **never** run in ordinary Vercel builds, previews, or redeployments.
 
 ## GitHub and Vercel checkpoint
@@ -82,11 +82,11 @@ npm run typecheck
 npm test -- --runInBand
 ```
 
-## Live verification — pending
+## Live verification — completed; repeat after relevant changes
 
 From a fresh unauthenticated browser, verify HTTPS and absence of a provider login screen, homepage, search, collection/product pages, images/fonts/video playback, and mobile navigation/layout. Create an isolated customer demo, add/update/remove cart items, complete a simulated card checkout, inspect orders and account details, reload to test refresh-cookie restoration, and verify another session cannot read that order. Log in as admin and inspect dashboard, catalog, inventory, orders, customers, support, and returns. Confirm a representative admin POST/PATCH/DELETE returns **403 from the API**. Confirm browser-supplied forwarding/proxy headers do not bypass trust.
 
-After genuine idle time, record first-page and first-interaction latency without synthetic load tests. Redeploy unchanged source and confirm a demo order survives (before its expiry); then verify the daily cron works and inventory is restored. Confirm forbidden real-payment/webhook routes and email credentials are absent, email workflows are labeled simulated, and no raw reset/refresh token reaches page JavaScript or logs. Record the actual public URLs and test results here; **local checks are not live verification**.
+After genuine idle time, record first-page and first-interaction latency without synthetic load tests. Redeploy unchanged source and confirm a demo order survives (before its expiry); then verify the daily cron works and inventory is restored. Confirm forbidden real-payment/webhook routes and email credentials are absent, email workflows are labeled simulated, and no raw reset/refresh token reaches page JavaScript or logs. Actual URLs and results are recorded in PORTFOLIO_LIVE_VERIFICATION.md; **local checks are not live verification**.
 
 ## Updating and staying free
 
