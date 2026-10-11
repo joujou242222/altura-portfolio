@@ -24,8 +24,8 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
   title: {
-    default: `${store.name} â€” ${store.tagline}`,
-    template: `%s â€” ${store.name}`,
+    default: `${store.name} — ${store.tagline}`,
+    template: `%s — ${store.name}`,
   },
   description: "Performance running apparel shaped by changing ground.",
   applicationName: store.name,
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   openGraph: {
     ...siteOpenGraph,
-    title: `${store.name} â€” ${store.tagline}`,
+    title: `${store.name} — ${store.tagline}`,
     description: "Performance running apparel shaped by changing ground.",
   },
   icons: {
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${store.name} â€” ${store.tagline}`,
+    title: `${store.name} — ${store.tagline}`,
     description: "Performance running apparel shaped by changing ground.",
     images: ["/opengraph-image.jpg"],
   },
