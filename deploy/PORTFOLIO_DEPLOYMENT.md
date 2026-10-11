@@ -1,6 +1,6 @@
 # ALTURA recruiter demo deployment
 
-Local implementation is ready for review. No remote repository, Neon project, Vercel project, or public deployment has been created. Publication requires the owner's explicit checkpoint authorization and authenticated accounts. Never upgrade plans, buy credits, or attach paid add-ons.
+Local implementation and validation are approved. A private GitHub repository and a dedicated empty Neon Free database exist; Vercel configuration is being prepared without deployments. See [current provisioning status](PROVISIONING_STATUS.md). Public deployment requires the owner's explicit publication checkpoint. Never upgrade plans, buy credits, or attach paid add-ons.
 
 ## Architecture and behavior
 
@@ -11,7 +11,7 @@ Local implementation is ready for review. No remote repository, Neon project, Ve
 | Persistence | New Neon Free project, Frankfurt where available, dedicated `altura_demo` database |
 | Media | Existing images, videos, and fonts in `public`, served through the frontend CDN |
 | Git | Personal-account **private** GitHub repository, `main` production branch, connected to both projects |
-| Public address | Provider-assigned HTTPS `*.vercel.app`; availability of a particular name is unverified |
+| Public address | Provider-assigned HTTPS `*.vercel.app`; reserved frontend alias `altura-portfolio-joujou.vercel.app`; deployment pending |
 
 The homepage is prerendered. Product, collection, search, and sitemap rendering uses the checked-in synthetic catalog, synchronized from the backend catalog during `prebuild`. It does not wait for the API or database. Live variant availability, carts, authentication, checkout, orders, inventory transitions, customer profiles, support conversations, returns, and admin views use the real NestJS/Prisma/PostgreSQL implementation. Catalog changes require a Git commit and frontend rebuild; read-only demo admin cannot alter the catalog.
 
@@ -27,7 +27,7 @@ Guest order/return lookup is disabled in portfolio mode; authenticated order con
 
 ## Hosting eligibility and free limits — checked 11 October 2026
 
-[Vercel Hobby](https://vercel.com/docs/plans/hobby) is for personal, non-commercial use. Its [fair-use guidelines](https://vercel.com/docs/limits/fair-use-guidelines) define financial gain broadly and list requesting payments and advertising products for sale as commercial examples. This project is an unpaid personal code demonstration, prominently labeled synthetic, with no actual purchases, ads, or payments. That supports Hobby eligibility **as an interpretation, not provider approval**. The wording does not explicitly resolve a recruiter-facing sample store. Obtain Vercel's clarification before publishing if eligibility remains uncertain; the owner authorizing a deployment does not override provider terms. Do not claim commercial eligibility based on the Hobby plan merely supporting NestJS.
+[Vercel Hobby](https://vercel.com/docs/plans/hobby) is for personal, non-commercial use. The [eligibility assessment](VERCEL_ELIGIBILITY.md) now considers both the September 2026 rules and Amy Egan's closely matching Vercel Staff response about fictional portfolio storefronts. Hobby is supported for ALTURA's disclosed noncommercial demo scope. This is an evidence-based assessment, not individual binding provider authorization. Keep real payment, sales, advertising, and paid-client use disabled; reassess any scope change. Optional clarification belongs in Community Help and must not be publicly submitted without separate permission.
 
 The compliant zero-cost fallback is **Netlify Free + Neon Free**. Netlify's [official Free-plan announcement](https://www.netlify.com/blog/introducing-netlify-free-plan/) expressly permits commercial projects. Current [credit-based Free terms](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) provide 300 credits/month with a hard limit and no automatic recharge. Use a personal-account private repository with one owner; organization/private collaboration needs a separate eligibility check. Next.js uses Netlify's supported runtime, and NestJS needs an Express/serverless handler and scheduled-function adapter. This fallback is identified, **not implemented or verified**; changing providers needs authorization and another build/runtime test. The smaller combined compute, bandwidth, and deploy credit budget can pause the site. New public Free projects also show a [Netlify badge](https://docs.netlify.com/manage/projects/powered-by-netlify-badge/).
 
@@ -40,7 +40,7 @@ No free tier promises permanent availability or a production SLA. Preserve the r
 ## Preflight and one-time database provisioning
 
 1. Review the implementation and run `npm run qa:source` before any push. Git has only been initialized locally. No remote or initial commit is created by this runbook. All `.env` variants except examples, credentials documents, local PostgreSQL data, backups, runtime secrets, tools, source artwork, and build/test outputs are excluded. The scanner checks known local secret values and common credential signatures; it is not a guarantee against every newly introduced secret.
-2. Authenticate GitHub, Vercel, and Neon interactively as the owner. GitHub CLI currently has no login; no authenticated Vercel/Neon connector was found. Do not paste secrets into chat. Use provider dashboards or private, ignored local env files. Use personal Free/Hobby accounts without payment upgrades.
+2. Authenticate GitHub, Vercel, and Neon interactively as the owner. GitHub CLI is authenticated and reviewed source is pushed to the private repository; no authenticated Vercel/Neon connector was found. Do not paste secrets into chat. Use provider dashboards or private, ignored local env files. Use personal Free/Hobby accounts without payment upgrades.
 3. Create a **new** Neon Free project and an empty `altura_demo` database. Do not import development data, credentials, backups, or existing customer records. Do not select an existing remote database. Record its host/region privately. Generate independent random secrets (at least 32 bytes) for JWT access, JWT refresh, the shared commerce proxy, cron, and the seed admin password.
 4. Use `deploy/portfolio.backend.env.example` as a **private** configuration template. Provide the direct Neon TLS connection string as `DATABASE_URL` **only for provisioning/migration**. Empty forbidden credential fields prevent Prisma from implicitly falling back to local development env values during local checks. Never use development `.env` as a deployment template.
 5. In `backend`, run `npm ci`, `npm run prisma:generate`, and `npm run build`. With private env loaded, set `DEMO_PROVISION_EMPTY=true` and execute `npm run demo:provision`. The wrapper checks the profile and requires zero application tables **before migrations**; it refuses populated databases. It applies all migrations and seeds only synthetic catalog/shipping data and the fixed demo admin identity. Do not force/reset a failed or partial provisioning run; inspect privately and use another explicitly authorized new empty database if necessary.
@@ -48,7 +48,7 @@ No free tier promises permanent availability or a production SLA. Preserve the r
 
 ## GitHub and Vercel checkpoint
 
-After local checks pass, ask the owner to authorize publication of the site and creation/push of the **private** GitHub repository. Confirm eligibility first. No domain purchase or billable provisioning is authorized.
+Private repository creation and the reviewed source push are authorized. Public publication remains a separate checkpoint. Configuring unlinked empty projects is safe preparation; connecting GitHub or deploying source must wait if it would make the application public. No domain purchase or billable provisioning is authorized.
 
 1. Create the private repository under the owner's personal account, commit reviewed source under their configured Git identity, and push `main`. Verify repository visibility through GitHub. Install/authorize the Vercel GitHub app for that repository only.
 2. Create two Hobby projects connected to this repository: backend root `backend`, framework NestJS; frontend root `.`, framework Next.js. Allow the backend project to include files outside its root only if the provider build requires that option. Choose Node 24 and verify Fluid Compute is enabled. Use each root's `vercel.json`; backend install generates Prisma and the build compiles Nest. Select Frankfurt where supported and locate Neon in the same region.
