@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { infoMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { BalmoralContactForm } from "@/components/BalmoralContactForm";
+import { AlturaContactForm } from "@/components/AlturaContactForm";
 import { TermsPoliciesContent } from "@/components/TermsPoliciesContent";
 import { FaqAccordions } from "@/components/FaqAccordions";
 import { StartAReturnForm } from "@/components/StartAReturnForm";
@@ -217,7 +217,7 @@ export default async function InfoPage({ params }: { params: Promise<{ slug: str
               <h2 className="pb-row-form__title col-start-1 col-span-xl-3 fz-13 fz-xl-14 ff-heading fw-400 lh-17 lh-xl-normal tt-uppercase m-0">
                 Get in touch
               </h2>
-              <BalmoralContactForm />
+              <AlturaContactForm />
             </div>
           </div>
         </section>
