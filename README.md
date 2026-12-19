@@ -1,37 +1,29 @@
-# ALTURA | Running apparel storefront
+# ALTURA · Running apparel storefront
 
-A local portfolio project built with Next.js, React and TypeScript. The storefront shows 21 color options across 9 active products. A NestJS API checks stock, calculates totals and stores orders in PostgreSQL through Prisma. Checkout uses simulated payments and sample data.
+[**Live demo**](https://altura-portfolio-joujou.vercel.app/) · [Customer and admin previews](https://altura-portfolio-joujou.vercel.app/account/login) · [Cart source](components/CartProvider.tsx)
+
+A Next.js and TypeScript storefront with a product gallery, stock checks, persistent guest carts and simulated checkout. The demo uses sample data and processes no real payments.
+
+[![Meridian T-shirt gallery with color options, sizes and cart controls](altura-product-preview.jpg)](https://altura-portfolio-joujou.vercel.app/products/meridian-tee?color=Bone)
 
 ## Try the shopping flow
 
-After starting the local stack, open [the T-shirt collection](http://127.0.0.1:3100/collections/t-shirts).
+1. Open the [Meridian T-shirt](https://altura-portfolio-joujou.vercel.app/products/meridian-tee?color=Bone), change color and select a size.
+2. Add it to your cart, change the quantity and check the subtotal. Refresh the page to see the saved cart.
+3. Choose **Customer demo** for a temporary account or **Admin demo** for a read-only look at store operations.
 
-1. Filter products, open a product gallery and choose an available size.
-2. Add an item as a guest. Change the quantity, check the subtotal and refresh to see the saved cart.
-3. Sign in with a test account and check that the guest item carries over.
-4. Complete a mock checkout and compare the shipping quote and order total with the confirmation page.
-5. Try the same flow on a narrow screen to see the mobile purchase controls.
+## How it works
 
-## Project notes
+React components in [components](components/) handle product options, gallery controls and the cart. The [NestJS service](backend/) uses Prisma and PostgreSQL for commerce data. The project uses Balmoral Running as a design reference.
 
-The commerce API lives in `backend/`. ALTURA Studio provides an operations interface at `/admin`. Balmoral Running served as a layout and interaction reference. ALTURA uses independent branding, copy, code and production imagery.
+## Development
 
-## Run locally
+Use Node.js and npm. Run `npm ci` followed by `npm run lint` to check TypeScript. For the local commerce stack, review [the Compose configuration](compose.yaml) and [environment example](.env.example). Configure only synthetic accounts and private development credentials. 
 
-For frontend development on this Mac, with the API and existing PostgreSQL cluster already running, use `npm run local:start` and open `http://127.0.0.1:3100`. The frontend stays running after the invoking terminal closes. Repeating the command checks the existing ALTURA server instead of starting a duplicate. `npm run dev:local` runs the same frontend in the foreground. Development uses `.next-dev`; `npm run build` uses `.next`, so rebuilding does not overwrite assets being served by the development server. Frontend startup logs are in `.hero-build/dev.log`. These frontend commands do not start or alter the database or API.
+The Windows launchers are grouped by function here for convenience. Run setup with `SETUP_ALTURA.ps1`, start with `START_ALTURA.ps1` and stop with `STOP_ALTURA.ps1`.
 
-Follow [LOCAL_PORTFOLIO.md](LOCAL_PORTFOLIO.md) for prerequisites and the private local database profile. Keep existing credentials private. Start the dedicated PostgreSQL cluster separately.
-
-From a terminal:
-
-```bash
-npm run portfolio:check
-npm run portfolio:prisma-status
-npm run portfolio:build
-npm run portfolio:start
-```
-
-Then open `http://127.0.0.1:3100`. The API binds to `127.0.0.1:4000` and the isolated database target is `127.0.0.1:5433/altura_dev`. These commands never install, migrate, seed or reset. Legacy BAT scripts are retained but may perform those operations; they are not the portfolio start workflow.
+<details>
+<summary>Local testing, storefront features and deployment notes</summary>
 
 ## Full local QA
 
@@ -70,7 +62,7 @@ Exact measured targets and intentional deviations are documented in:
 
 - `REFERENCE_AUDIT.md`
 - `DESIGN_AUDIT.md`
-- `QA_REPORT.md`
+- `tests/`
 - `ART_DIRECTION_REPORT.md`
 
 ## Visual artifacts
@@ -98,7 +90,7 @@ After `npm run build`, use `npm run local:preview` for the detached production p
 
 Use `npm run local:start` for detached development with automatic updates, or `npm run dev:local` for foreground development. A healthy server already on 3100 is reused, so stop that known process before deliberately changing modes. Development uses `.next-dev`; production uses `.next`. Stop a running production preview before rebuilding its files, then relaunch it. A development server may stay up during a production build.
 
-See [QA_REPORT.md](QA_REPORT.md) for the responsive route inventory, verified interaction coverage and external integration limits.
+See [the test suite](tests/) for end-to-end scenarios and verification steps.
 
 ### One-click demo accounts
 
@@ -111,3 +103,5 @@ Local mode restricts this feature to the explicit `altura_friend` database on po
 For Google Cloud, use the automated [Compute Engine deployment](deploy/google-cloud/README.md) from Cloud Shell. It provisions the VM, transfers only build inputs, adds HTTPS and verifies the storefront/demo readiness.
 
 Use the root `compose.yaml` on a Docker Compose capable host with HTTPS and persistent volumes. The deployment automatically initializes the isolated database/catalog and both demo accounts, persists private credentials, and proxies API requests through the site's own URL. No post-start account creation or demo activation is required. See `deploy/README.md` for the deployment command, requirements and tested limits. Static hosting cannot run this full stack. Docker container execution has not been verified on this machine because Docker is unavailable.
+
+</details>
