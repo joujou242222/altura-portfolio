@@ -5,7 +5,7 @@ import { commerceFetch } from '@/lib/commerce-api';
 import { useCustomerAuth } from './account/CustomerAuthProvider';
 import { saveGuestAccess, submissionKey, supportError, type SupportTicket } from '@/lib/support';
 
-export function BalmoralContactForm() {
+export function AlturaContactForm() {
   const { state, user, apiFetch } = useCustomerAuth();
   const [name, setName] = useState(''), [email, setEmail] = useState(''), [subject, setSubject] = useState(''), [orderReference, setOrderReference] = useState(''), [message, setMessage] = useState('');
   const [website, setWebsite] = useState(''), [error, setError] = useState(''), [busy, setBusy] = useState(false);
