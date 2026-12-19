@@ -1,6 +1,20 @@
-# ALTURA Commerce — local portfolio demo
+# ALTURA | Running apparel storefront
 
-ALTURA is a local-only premium running/apparel commerce project. The approved storefront is built with Next.js, React, and TypeScript; the commerce backend now lives in `backend/` and uses NestJS, Prisma, and PostgreSQL. Phase 7 also adds the custom ALTURA Studio operations interface under `/admin`. Balmoral Running was used solely as a clean-room layout and interaction reference; ALTURA code, copy, branding, and production imagery are independent.
+A local portfolio project built with Next.js, React and TypeScript. The storefront shows 21 color options across 9 active products. A NestJS API checks stock, calculates totals and stores orders in PostgreSQL through Prisma. Checkout uses simulated payments and sample data.
+
+## Try the shopping flow
+
+After starting the local stack, open [the T-shirt collection](http://127.0.0.1:3100/collections/t-shirts).
+
+1. Filter products, open a product gallery and choose an available size.
+2. Add an item as a guest. Change the quantity, check the subtotal and refresh to see the saved cart.
+3. Sign in with a test account and check that the guest item carries over.
+4. Complete a mock checkout and compare the shipping quote and order total with the confirmation page.
+5. Try the same flow on a narrow screen to see the mobile purchase controls.
+
+## Project notes
+
+The commerce API lives in `backend/`. ALTURA Studio provides an operations interface at `/admin`. Balmoral Running served as a layout and interaction reference. ALTURA uses independent branding, copy, code and production imagery.
 
 ## Run locally
 
