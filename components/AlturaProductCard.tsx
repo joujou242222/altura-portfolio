@@ -8,7 +8,7 @@ import { formatMoney } from "@/lib/money";
 import { ProductColorSwatches } from "./ProductColorSwatches";
 import { productAssetPath } from "./ProductVisual";
 
-export function BalmoralProductCard({
+export function AlturaProductCard({
   product,
   color,
   className = "",
