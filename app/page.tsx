@@ -3,7 +3,7 @@ import { HomeFilm } from "@/components/HomeFilm";
 import Link from "next/link";
 import { storefrontProducts } from "@/data/products";
 import { formatMoney } from "@/lib/money";
-import { BalmoralProductCard } from "@/components/BalmoralProductCard";
+import { AlturaProductCard } from "@/components/AlturaProductCard";
 import { listProducts } from "@/lib/storefront";
 import { CatalogFallbackNotice } from "@/components/CatalogFallbackNotice";
 import { siteOrigin, siteOpenGraph } from "@/lib/site-origin";
@@ -119,7 +119,7 @@ export default async function HomePage() {
             </div>
 
             <div className="pb-row-promo-products__products pb-row-promo-products__products--single col-start-md-2 row-start-md-1 align-self-start d-grid grid-column-2 col-gap-10 row-gap-24 row-gap-md-10 row-gap-xl-12">
-              <BalmoralProductCard product={headwearA} color="Sage" className="pb-row-promo-products__product align-self-start --variation-rollover-specs" />
+              <AlturaProductCard product={headwearA} color="Sage" className="pb-row-promo-products__product align-self-start --variation-rollover-specs" />
             </div>
           </div>
         </div>
@@ -162,8 +162,8 @@ export default async function HomePage() {
             </div>
 
             <div className="pb-row-promo-products__products col-start-md-2 row-start-md-1 align-self-start d-grid grid-column-2 col-gap-10 row-gap-24 row-gap-md-10 row-gap-xl-12">
-              <BalmoralProductCard product={raceA} className="pb-row-promo-products__product align-self-start --variation-rollover-specs" />
-              <BalmoralProductCard product={raceB} className="pb-row-promo-products__product align-self-start --variation-rollover-specs" />
+              <AlturaProductCard product={raceA} className="pb-row-promo-products__product align-self-start --variation-rollover-specs" />
+              <AlturaProductCard product={raceB} className="pb-row-promo-products__product align-self-start --variation-rollover-specs" />
             </div>
           </div>
         </div>
@@ -182,7 +182,7 @@ export default async function HomePage() {
             <ul className="pb-row-featured-products__list d-grid grid-column-2 grid-column-md-4 col-gap-10 row-gap-20 list-none m-0 p-0">
               {teeProducts.map((p) => (
                 <li key={p.id}>
-                  <BalmoralProductCard product={p} className="pb-row-featured-products__product align-self-start --variation-rollover-specs" />
+                  <AlturaProductCard product={p} className="pb-row-featured-products__product align-self-start --variation-rollover-specs" />
                 </li>
               ))}
             </ul>
@@ -203,7 +203,7 @@ export default async function HomePage() {
             <ul className="pb-row-featured-products__list d-grid grid-column-2 grid-column-md-4 col-gap-10 row-gap-20 list-none m-0 p-0">
               {bottomProducts.map((p) => (
                 <li key={`${p.id}-bottom`}>
-                  <BalmoralProductCard product={p} className="pb-row-featured-products__product align-self-start --variation-rollover-specs" />
+                  <AlturaProductCard product={p} className="pb-row-featured-products__product align-self-start --variation-rollover-specs" />
                 </li>
               ))}
             </ul>
