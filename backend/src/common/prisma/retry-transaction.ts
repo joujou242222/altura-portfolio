@@ -1,5 +1,8 @@
 import { ServiceUnavailableException } from '@nestjs/common';
 import { setTimeout as wait } from 'node:timers/promises';
+import { channel } from 'node:diagnostics_channel';
+
+const retries = channel('altura.transaction.retry');
 
 export function isWriteConflict(error: unknown): boolean {
   const e = error as { code?: string; meta?: { code?: string } } | null;
@@ -21,6 +24,7 @@ export async function retryTransaction<T>(run: () => Promise<T>): Promise<T> {
       }
       const delay = 5 * 2 ** attempt;
       await wait(delay + Math.floor(Math.random() * delay));
+      if (retries.hasSubscribers) retries.publish({ retry: attempt + 1 });
     }
   }
 }

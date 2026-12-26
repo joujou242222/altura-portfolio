@@ -1,6 +1,6 @@
 # Checkout integrity evidence
 
-**Tested source** [c3139b3](https://github.com/youssef-alnasharty/altura-portfolio/commit/c3139b38914324fc6900421e7f1fa1a774887373) on 26 December 2026. [Pull request and checks](https://github.com/youssef-alnasharty/altura-portfolio/pull/2). The workflow was added in [6d4522a](https://github.com/youssef-alnasharty/altura-portfolio/commit/6d4522a68664a0f9997e0dd796377b5c231b60c8).
+**Initial checkout implementation** [c3139b3](https://github.com/youssef-alnasharty/altura-portfolio/commit/c3139b38914324fc6900421e7f1fa1a774887373) on 26 December 2026. [Pull request and checks](https://github.com/youssef-alnasharty/altura-portfolio/pull/2). The workflow was added in [6d4522a](https://github.com/youssef-alnasharty/altura-portfolio/commit/6d4522a68664a0f9997e0dd796377b5c231b60c8).
 
 ## What the evidence supports
 
@@ -23,6 +23,23 @@ Linux x64, Node 24.24.0, npm 11.21.3, Prisma 6.19.3, PostgreSQL 17.12 over loopb
 Each load batch uses a separate active SKU, 100 prefilled guest carts, unique cookies, 100 independent keys and one unit per request. Requests start together through HTTP, with a connection limit of 12 and no client retries. The test compares returned order numbers with stored orders, line quantities, balances and purchase movements. Three batches reserve card orders (10 on hand, 10 held). Three commit cash-on-delivery orders (0 on hand, 0 held, 10 purchase movements). No overselling was observed under that workload. It does not measure sustained throughput or production traffic.
 
 At baseline [57eead2](https://github.com/youssef-alnasharty/altura-portfolio/commit/57eead2b836773b1dc5b7a187e2649d3f060c994), a separate local harness using the same workload recorded 9 orders, 91 server errors and one spare unit per card round. One of 15 concurrent submissions using one key succeeded. The old API did not require a quote version. These are historical baseline observations, not timings from the new CI job.
+
+## Instrumented follow-up
+
+The table records a local rerun with the test instrumentation introduced alongside this section. See the [PR commits](https://github.com/youssef-alnasharty/altura-portfolio/pull/2/commits) and the corresponding verify job for an independent run. Run `npm run qa:checkout` after rebuilding the API. All six batches again met the same 10 orders / 90 stock conflicts / 0 server errors criterion.
+
+| Method | Batch | Units ordered | Units held after | Transaction retries | HTTP p50 (ms) | HTTP p95 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Card | 1 | 10 | 10 | 109 | 745 | 776 |
+| Card | 2 | 10 | 10 | 110 | 537 | 544 |
+| Card | 3 | 10 | 10 | 105 | 558 | 562 |
+| COD | 1 | 10 | 0 | 109 | 459 | 464 |
+| COD | 2 | 10 | 0 | 110 | 1181 | 1189 |
+| COD | 3 | 10 | 0 | 110 | 541 | 552 |
+
+Nearest-rank latency covers all 100 HTTP requests in each burst, including stock conflicts, from submission through response parsing. The isolated server publishes a diagnostic event before each additional transaction attempt. A test-only subscriber counts events in a private file. A single request can cause several retries. The measurements include observer overhead and shared runner load. Contention remains expensive. No throughput or speedup claim follows from these samples.
+
+The admin reservation check reported 34 open orders with holds, including one intentionally overdue by 60,005 ms. After two concurrent cleanups there were 33 open orders and zero overdue time. Anonymous and customer reads returned 401 and 403 respectively.
 
 ## Run on a clean checkout
 

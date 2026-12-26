@@ -85,6 +85,24 @@ export class OrdersService {
     }
   }
 
+  async reservationHealth() {
+    const { _count, _min } = await this.prisma.order.aggregate({
+      where: {
+        status: OrderStatus.PENDING,
+        inventoryCommittedAt: null,
+        inventoryReleasedAt: null,
+        reservationExpiresAt: { not: null },
+      },
+      _count: { _all: true },
+      _min: { reservationExpiresAt: true },
+    });
+    const firstDeadline = _min.reservationExpiresAt;
+    return {
+      openReservations: _count._all,
+      oldestOverdueMs: firstDeadline ? Math.max(0, Date.now() - firstDeadline.getTime()) : 0,
+    };
+  }
+
   async releaseExpiredReservations(limit = 100, variantId?: string) {
     const now = new Date();
     const candidates = await this.prisma.order.findMany({

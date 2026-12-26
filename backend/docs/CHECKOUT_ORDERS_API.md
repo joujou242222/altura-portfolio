@@ -122,6 +122,10 @@ Only guest orders are eligible. Both the order number and email must match. The 
 
 ADMIN only:
 
+`GET /orders/maintenance/reservations` (admin only)
+
+Returns `openReservations` (pending orders with outstanding holds, including overdue ones) and `oldestOverdueMs` (zero when no release is overdue). This read-only check does not trigger cleanup.
+
 `POST /orders/maintenance/release-expired`
 
 This safely cancels expired unpaid pending orders and returns their reserved SKU quantities to availability. The portfolio profile calls the same service from its maintenance task. An insufficient-stock response can trigger one bounded sweep of up to 20 expired orders for that variant. A successful payment processed after expiry goes to review without a sale.

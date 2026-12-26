@@ -79,7 +79,11 @@ async function main() {
     run(process.execPath, ['node_modules/prisma/build/index.js', 'migrate', 'deploy']);
     run(process.execPath, ['dist/prisma/seed.js']);
     // No project .env loading by the API.
-    api = cp.spawn(process.execPath, [path.join(backend, 'dist/src/main.js')], {
+    const counter = path.join(tmp, 'retries');
+    fs.writeFileSync(counter, '');
+    const retryCount = () => fs.statSync(counter).size;
+    const observer = path.join(__dirname, 'observe-checkout-retries.cjs');
+    api = cp.spawn(process.execPath, ['--require', observer, path.join(backend, 'dist/src/main.js')], {
       cwd: tmp,
       env,
       stdio: 'ignore',
@@ -101,7 +105,7 @@ async function main() {
     });
     assert.equal(login.status, 200);
     assert.equal(api.exitCode, null);
-    await verify(db, { Authorization: 'Bearer ' + login.body.accessToken }, env);
+    await verify(db, { Authorization: 'Bearer ' + login.body.accessToken }, env, retryCount);
   } finally {
     if (api && api.exitCode === null)
       await new Promise((resolve) => {
@@ -133,7 +137,15 @@ async function request(route, body, headers = {}, key) {
   };
 }
 
-async function verify(db, admin, env) {
+async function verify(db, admin, env, retryCount) {
+  const healthRoute = 'orders/maintenance/reservations';
+  const health = async () => {
+    const r = await request(healthRoute, undefined, admin);
+    assert.equal(r.status, 200);
+    return r.body;
+  };
+  assert.equal((await request(healthRoute)).status, 401);
+  assert.deepEqual(await health(), { openReservations: 0, oldestOverdueMs: 0 });
   const variants = await db.productVariant.findMany({
     where: { active: true, product: { status: 'ACTIVE' } },
     orderBy: { sku: 'asc' },
@@ -201,7 +213,15 @@ async function verify(db, admin, env) {
       assert.equal(new Set(clients.map((g) => g.headers.Cookie)).size, 100);
       const keys = clients.map((g) => g.key);
       assert.equal(new Set(keys).size, 100);
-      const results = await Promise.all(clients.map((g) => place(g)));
+      const previousRetries = retryCount();
+      const results = await Promise.all(clients.map(async (g) => {
+        const start = performance.now();
+        const result = await place(g);
+        return { ...result, ms: performance.now() - start };
+      }));
+      const retries = retryCount() - previousRetries;
+      const times = results.map((r) => r.ms).sort((a, b) => a - b);
+      const percentile = (p) => Math.round(times[Math.ceil(p * times.length) - 1]);
       const accepted = results.filter((r) => r.status === 201);
       const unavailable = results.filter(
         (r) => r.status === 409 && r.body.code === 'INSUFFICIENT_STOCK',
@@ -219,6 +239,10 @@ async function verify(db, admin, env) {
         stockConflicts: unavailable.length,
         serverErrors: results.filter((r) => r.status >= 500).length,
         orders: orders.length,
+        orderedUnits: orders.flatMap((o) => o.items).reduce((n, i) => n + i.quantity, 0),
+        transactionRetries: retries,
+        p50Ms: percentile(0.5),
+        p95Ms: percentile(0.95),
         balance,
       });
       assert.equal(accepted.length, 10);
@@ -334,6 +358,7 @@ async function verify(db, admin, env) {
   });
   assert.equal(login.status, 200);
   const buyer = { Authorization: 'Bearer ' + login.body.accessToken };
+  assert.equal((await request(healthRoute, undefined, buyer)).status, 403);
   const v = variants.shift().id;
   const merge = await guest(v, 2);
   assert.equal((await add({ headers: buyer }, v)).status, 201);
@@ -399,7 +424,14 @@ async function verify(db, admin, env) {
     if (outcome === 'failed') {
       assert.deepEqual(await stock(id), [1, 1]);
       await expire(order);
+      const overdue = await health();
+      assert.ok(overdue.oldestOverdueMs >= 60000);
       const sweep = await Promise.all([release(), release()]);
+      assert.deepEqual(await health(), {
+        openReservations: overdue.openReservations - 1,
+        oldestOverdueMs: 0,
+      });
+      console.log('Reservation health before and after cleanup', overdue, await health());
       assert.deepEqual(sweep.map((r) => r.body.released).sort(), [0, 1]);
       assert.equal((await release()).body.released, 0);
     }
