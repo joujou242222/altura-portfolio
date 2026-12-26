@@ -50,7 +50,7 @@ async function main() {
   try {
     stage = 'isolated PostgreSQL';
     native('initdb', ['-D', data, '-U', 'altura', '--encoding=UTF8', '--locale=C', '--auth=scram-sha-256', '--pwfile=' + pw]);
-    native('pg_ctl', ['start', '-D', data, '-l', path.join(temp, 'pg.log'), '-o', '-h 127.0.0.1 -p 5447', '-w']); started = true;
+    native('pg_ctl', ['start', '-D', data, '-l', path.join(temp, 'pg.log'), '-o', "-h 127.0.0.1 -p 5447 -c unix_socket_directories=''", '-w']); started = true;
     admin = new PrismaClient({ datasources: { db: { url: env.DATABASE_URL.replace('/altura_demo','/postgres') } } });
     await admin.$executeRawUnsafe('CREATE DATABASE altura_demo');
     stage = 'fresh migrations and synthetic seed';

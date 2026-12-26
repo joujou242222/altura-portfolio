@@ -15,23 +15,28 @@ jobs:
     timeout-minutes: 25
     env:
       NEXT_TELEMETRY_DISABLED: "1"
-      ALTURA_QA_PG_BIN: /usr/lib/postgresql/17/bin
+      ALTURA_QA_PG_BIN: ${{ github.workspace }}/.github/qa/node_modules/@embedded-postgres/linux-x64/native/bin
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: |
             package-lock.json
             backend/package-lock.json
+            .github/qa/package-lock.json
       - name: Install locked dependencies
         run: |
           npm ci
           npm --prefix backend ci
           npm --prefix backend run prisma:generate
+      - name: Install the locked PostgreSQL 17 test binaries
+        run: |
+          npm --prefix .github/qa ci
+          "$ALTURA_QA_PG_BIN/postgres" --version
       - name: Check source, catalog, types and units
         run: |
           npm run qa:source
@@ -46,13 +51,6 @@ jobs:
           NEXT_PUBLIC_API_URL: /api/v1
           NEXT_PUBLIC_SITE_URL: https://altura-portfolio.example
         run: npm run build
-      - name: Locate PostgreSQL 17
-        run: |
-          if [ ! -x "$ALTURA_QA_PG_BIN/initdb" ]; then
-            sudo apt-get update
-            sudo apt-get install -y postgresql-17
-          fi
-          "$ALTURA_QA_PG_BIN/postgres" --version
       - name: Run isolated HTTP and PostgreSQL regression suite
         run: npm run qa:checkout
       - name: Verify browser checkout, ownership and restart
@@ -66,7 +64,7 @@ jobs:
       COMPOSE_PROJECT_NAME: altura-ci
       ALTURA_POSTGRES_MAJOR: "17"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Build and start a disposable stack
