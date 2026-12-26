@@ -502,6 +502,7 @@ async function verify(db, admin, env, retryCount) {
   assert.equal((await place(next)).status, 201);
   assert.deepEqual(await stock(last), [1, 1]);
   await assert.rejects(setStock(last, 0), /Inventory_reserved_within_quantity|23514/);
+  await require('./verify-catalog.cjs')(db, request, admin);
   console.log('PASS: checkout, replay, stock, ownership, mock payment and expiry');
 }
 
